@@ -1628,7 +1628,16 @@ Item {
     required property var entry
     property string region: ""
     readonly property string moduleName: root.entryId(entry)
-    readonly property var moduleSettings: root.entrySettings(entry)
+    readonly property var moduleSettings: {
+      var settings = root.entrySettings(entry)
+      // The built-in indicators no longer read the bar's center hover state.
+      // Use their existing setting for the duration of the reveal.
+      if (region === "center" && root.canonicalWidgetId(moduleName) === "omarchy.indicators"
+          && root.centerSectionRevealHeld && !root.centerHoverRevealSuppressed) {
+        settings.alwaysShow = true
+      }
+      return settings
+    }
     readonly property string customType: root.customModuleType(entry)
     // Re-evaluate when the registry mutates (Component reference changes,
     // plugin enabled/disabled, etc.). Reading the `widgets` property creates
